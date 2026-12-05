@@ -2,12 +2,16 @@ import adapter from '@sveltejs/adapter-netlify';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
+const origins = [process.env.ORIGIN, process.env.URL, process.env.DEPLOY_PRIME_URL, process.env.DEPLOY_URL].filter(
+  (value): value is string => Boolean(value)
+);
+
 export default defineConfig({
   plugins: [
     sveltekit({
       adapter: adapter({ nodeVersion: 'nodejs22.x' }),
       alias: { $lib: 'src/lib' },
-      csrf: { trustedOrigins: [] },
+      csrf: { trustedOrigins: origins },
       csp: {
           mode: 'hash',
           directives: {
