@@ -19,6 +19,12 @@ EDIT_KEY_PEPPER=<a long random value>
 
 Atlas mode creates a unique index on `slug` and a TTL index on `expiresAt`. Logical expiry is also checked on every read, so expired content is never served even before the TTL monitor runs.
 
+Use a database name that is not the same as the app name (`clippyy`). Netlify scans build output for configured env values, and `clippyy` appears throughout the bundle as the brand, so `MONGODB_DB=clippyy` is reported as an exposed secret even though it is not one.
+
+## Deploy to Netlify
+
+`netlify.toml` builds with `npm run build` and publishes `build`. `@sveltejs/adapter-netlify` writes the SSR function to `.netlify/v1/functions`; do not point Netlify's functions directory elsewhere. Set the environment variables above in the Netlify site settings, plus `ORIGIN` only if you configure `kit.paths.origin`. For a local production-like run, use `npx netlify dev`.
+
 ## Routes
 
 - `/` — create a slip with optional anti-copy and anti-OCR guards; the response shows the public URL and edit key once, with copy buttons and a `.txt` download containing both.
