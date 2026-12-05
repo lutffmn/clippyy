@@ -21,8 +21,10 @@ async function form(path, fields) {
 const payload = '# Incident 42\n\n- checked `logs`\n\n[bad](javascript:alert(1))\n\n<script>alert(1)</script>\n\n```js\nconsole.log("ok");\n```';
 const created = await form('/', { title: 'Smoke <b>title</b>', content: payload, retention: '1h' });
 const createdHtml = await created.text();
-const slug = createdHtml.match(/id="slip-url"[^>]*>[^<]*\/p\/([A-Za-z0-9_-]+)</)?.[1];
+const publicLink = createdHtml.match(/id="slip-url"[^>]*>([^<]+)</)?.[1];
+const slug = publicLink?.match(/\/p\/([A-Za-z0-9_-]+)/)?.[1];
 const key = createdHtml.match(/id="edit-key"[^>]*>([A-Za-z0-9_-]+)</)?.[1];
+check('public link uses server origin', publicLink?.startsWith(base), publicLink);
 
 check('create returns 200', created.status === 200, `status ${created.status}`);
 check('receipt contains slug and key', Boolean(slug && key));

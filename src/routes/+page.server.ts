@@ -12,7 +12,7 @@ import {
 import { newSlug, store } from '$lib/server/store';
 
 export const actions: Actions = {
-  default: async ({ request, getClientAddress }) => {
+  default: async ({ request, url, getClientAddress }) => {
     if (!rateLimit(`create:${getClientAddress()}`, 10, 60_000)) {
       return fail(429, { message: 'Too many slips in a minute. Try again shortly.' });
     }
@@ -71,7 +71,7 @@ export const actions: Actions = {
       return {
         slug,
         editKey,
-        url: `${request.headers.get('origin') ?? new URL(request.url).origin}/p/${slug}`
+        url: `${url.origin}/p/${slug}`
       };
     } catch {
       return fail(503, { message: 'Storage is unavailable right now. Nothing was saved.' });
