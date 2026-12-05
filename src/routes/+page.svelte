@@ -6,6 +6,8 @@
     title?: string;
     content?: string;
     retention?: Retention;
+    antiCopy?: boolean;
+    antiOcr?: boolean;
     slug?: string;
     editKey?: string;
     url?: string;
@@ -90,6 +92,19 @@
               </label>
             {/each}
           </div>
+        </fieldset>
+
+        <fieldset class="guards">
+          <legend>Reading guards <span>optional</span></legend>
+          <label>
+            <input type="checkbox" name="antiCopy" checked={values?.antiCopy ?? false} />
+            <span><strong>Anti copy</strong> — block selection, right-click, and copy shortcuts.</span>
+          </label>
+          <label>
+            <input type="checkbox" name="antiOcr" checked={values?.antiOcr ?? false} />
+            <span><strong>Anti OCR</strong> — render as jittered, noisy image instead of selectable text.</span>
+          </label>
+          <p class="hint">Deterrents, not confidentiality. The author still has the raw source while the slip exists.</p>
         </fieldset>
 
         <div class="submit-row">
@@ -239,6 +254,42 @@
   .ttl-hint {
     font-size: 11px;
     color: var(--muted);
+  }
+
+  .guards {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 16px 0 0;
+    margin: 0 0 20px;
+  }
+
+  .guards legend {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .guards label {
+    display: flex;
+    align-items: start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .guards input {
+    accent-color: var(--accent);
+    margin-top: 3px;
+  }
+
+  .guards .hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 6px 0 0;
   }
 
   .submit-row {

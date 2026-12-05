@@ -4,9 +4,11 @@ import { RETENTION } from '$lib/retention';
 import { rateLimit } from '$lib/server/rate-limit';
 import {
   byteLength,
+  checkbox,
   createSchema,
   hashEditKey,
   MAX_CONTENT_BYTES,
+  MAX_OCR_CHARS,
   newEditKey
 } from '$lib/server/security';
 import { newSlug, store } from '$lib/server/store';
@@ -26,7 +28,9 @@ export const actions: Actions = {
     const parsed = createSchema.safeParse({
       title: submitted.get('title') ?? '',
       content: submitted.get('content') ?? '',
-      retention: submitted.get('retention') ?? '24h'
+      retention: submitted.get('retention') ?? '24h',
+      antiCopy: checkbox(submitted.get('antiCopy')),
+      antiOcr: checkbox(submitted.get('antiOcr'))
     });
 
     if (!parsed.success) {
@@ -35,12 +39,20 @@ export const actions: Actions = {
         message: issue?.path[0] === 'content' ? 'Add some content first.' : 'Check the fields and try again.',
         title: String(submitted.get('title') ?? '').slice(0, 200),
         content: String(submitted.get('content') ?? '').slice(0, 1000),
-        retention: String(submitted.get('retention') ?? '24h')
+        retention: String(submitted.get('retention') ?? '24h'),
+        antiCopy: checkbox(submitted.get('antiCopy')),
+        antiOcr: checkbox(submitted.get('antiOcr'))
       });
     }
 
     if (byteLength(parsed.data.content) > MAX_CONTENT_BYTES) {
       return fail(413, { message: 'That slip is too large. The limit is 1 MB.' });
+    }
+
+    if (parsed.data.antiOcr && Array.from(parsed.data.content).length > MAX_OCR_CHARS) {
+      return fail(400, {
+        message: `Anti-OCR slips are limited to ${MAX_OCR_CHARS} characters.`
+      });
     }
 
     const now = Date.now();
@@ -49,6 +61,8 @@ export const actions: Actions = {
       title: parsed.data.title,
       content: parsed.data.content,
       retention: parsed.data.retention,
+      antiCopy: parsed.data.antiCopy,
+      antiOcr: parsed.data.antiOcr,
       createdAt: now,
       expiresAt: now + RETENTION[parsed.data.retention],
       editKeyHash: hashEditKey(editKey)
@@ -71,6 +85,8 @@ export const actions: Actions = {
       return {
         slug,
         editKey,
+        antiCopy: parsed.data.antiCopy,
+        antiOcr: parsed.data.antiOcr,
         url: `${url.origin}/p/${slug}`
       };
     } catch {

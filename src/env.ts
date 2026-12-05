@@ -2,6 +2,7 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 
 export const variables = defineEnvVars({
   MONGODB_URI: {
+    schema: (value) => value || undefined,
     description: 'MongoDB Atlas connection string. Without it the prototype uses an in-memory store.'
   },
   MONGODB_DB: {

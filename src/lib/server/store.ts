@@ -11,6 +11,8 @@ export interface Paste {
   expiresAt: number;
   retention: Retention;
   editKeyHash: string;
+  antiCopy?: boolean;
+  antiOcr?: boolean;
 }
 
 export interface PasteStore {

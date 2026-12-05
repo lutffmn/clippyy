@@ -8,6 +8,7 @@ export const GET: RequestHandler = async ({ params }) => {
   const paste = await store.find(params.slug);
   if (!paste) error(404, 'No slip here.');
   if (paste.expiresAt <= Date.now()) error(410, 'This slip has expired.');
+  if (paste.antiCopy) error(403, 'Raw source is disabled for this slip.');
 
   return new Response(paste.content, {
     headers: {

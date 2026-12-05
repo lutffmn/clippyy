@@ -4,6 +4,11 @@ import { z } from 'zod';
 
 export const MAX_CONTENT_BYTES = 1_000_000;
 export const MAX_TITLE_CHARS = 200;
+export const MAX_OCR_CHARS = 2000;
+
+export function checkbox(value: FormDataEntryValue | null): boolean {
+  return value === 'on';
+}
 
 const pepper = EDIT_KEY_PEPPER;
 
@@ -16,7 +21,9 @@ export const createSchema = z
   .object({
     title: z.string().max(MAX_TITLE_CHARS).default(''),
     content: z.string().min(1).max(MAX_CONTENT_BYTES),
-    retention: z.enum(['1h', '24h', '7d', '30d']).default('24h')
+    retention: z.enum(['1h', '24h', '7d', '30d']).default('24h'),
+    antiCopy: z.boolean().default(false),
+    antiOcr: z.boolean().default(false)
   })
   .strict();
 

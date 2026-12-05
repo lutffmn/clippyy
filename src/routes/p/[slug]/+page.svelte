@@ -19,20 +19,43 @@
       <div><span class="label">Posted</span><span>{data.createdAt}</span></div>
       <div><span class="label">Erases</span><span class="expires">{data.expiresAt}</span></div>
     </div>
+    {#if data.antiCopy || data.antiOcr}
+      <div class="badges" aria-label="Reading guards">
+        {#if data.antiCopy}<span>anti copy</span>{/if}
+        {#if data.antiOcr}<span>anti OCR</span>{/if}
+      </div>
+    {/if}
   </div>
 
   <nav class="tabs" aria-label="Slip views">
     <a href={base} aria-current="page">rendered</a>
-    <a href="{base}/raw">raw source</a>
+    {#if !data.antiCopy}<a href="{base}/raw">raw source</a>{/if}
     <a href="{base}/edit" class="edit-link">edit with key →</a>
   </nav>
+
+  {#if data.antiCopy || data.antiOcr}
+    <p class="guard-note">
+      {#if data.antiCopy}Selection, right-click, and copy shortcuts are blocked. {/if}
+      {#if data.antiOcr}This slip is rendered as a noisy image. {/if}
+      These are deterrents, not protections against screenshots or source access.
+    </p>
+  {/if}
 
   {#if data.edited}
     <p class="edited" role="status">Slip updated. Its erase time did not change.</p>
   {/if}
 
-  <article class="prose">
-    {@html data.html}
+  <article
+    class="prose"
+    class:protected={data.antiCopy}
+    class:ocr={data.antiOcr}
+    data-protect-copy={data.antiCopy ? '1' : ''}
+  >
+    {#if data.antiOcr}
+      <div class="ocr-image">{@html data.svg}</div>
+    {:else}
+      {@html data.html}
+    {/if}
   </article>
 </main>
 
@@ -78,6 +101,40 @@
 
   .expires {
     color: var(--accent);
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .badges span {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 3px 8px;
+  }
+
+  .guard-note {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .prose.protected {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .ocr-image svg {
+    display: block;
+    max-width: 700px;
+    border: 1px solid var(--line);
   }
 
   .tabs {

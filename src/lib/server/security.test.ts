@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { renderMarkdown } from './markdown';
-import { createSchema, editSchema, hashEditKey, newEditKey, verifyEditKey } from './security';
+import {
+  checkbox,
+  createSchema,
+  editSchema,
+  hashEditKey,
+  newEditKey,
+  verifyEditKey
+} from './security';
 import { rateLimit } from './rate-limit';
 import { newSlug, store } from './store';
 
@@ -69,6 +76,15 @@ describe('expiry', () => {
     expect(await store.update(slug, 'new', 'new', Date.now())).toBe(false);
     await store.sweep(Date.now());
     expect(await store.find(slug)).toBeNull();
+  });
+});
+
+describe('reading guards', () => {
+  it('reads checkbox values and rejects raw strings in the schema', () => {
+    expect(checkbox('on')).toBe(true);
+    expect(checkbox(null)).toBe(false);
+    expect(createSchema.safeParse({ content: 'x', antiCopy: 'on' }).success).toBe(false);
+    expect(createSchema.safeParse({ content: 'x', antiCopy: true, antiOcr: true }).success).toBe(true);
   });
 });
 

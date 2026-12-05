@@ -70,6 +70,30 @@ const after = await fetch(`${base}/p/${slug}?edited=1`);
 const afterHtml = await after.text();
 check('edited content is rendered', afterHtml.includes('<h2>Verified edit</h2>') && afterHtml.includes('Slip updated'));
 
+check('normal slip keeps raw link', readHtml.includes('>raw source<'));
+
+const guarded = await form('/', {
+  title: 'Guarded',
+  content: 'secret line',
+  retention: '1h',
+  antiCopy: 'on',
+  antiOcr: 'on'
+});
+const guardedHtml = await guarded.text();
+const guardedLink = guardedHtml.match(/id="slip-url"[^>]*>([^<]+)</)?.[1];
+const guardedSlug = guardedLink?.match(/\/p\/([A-Za-z0-9_-]+)/)?.[1];
+check('guarded slip creates', guarded.status === 200 && Boolean(guardedSlug));
+
+if (guardedSlug) {
+  const guardedRead = await fetch(`${base}/p/${guardedSlug}`);
+  const guardedBody = await guardedRead.text();
+  check('guarded slip shows both badges', guardedBody.includes('anti copy') && guardedBody.includes('anti OCR'));
+  check('guarded slip blocks copy', guardedBody.includes('data-protect-copy="1"') && !guardedBody.includes('>raw source<'));
+  check('guarded slip renders noisy SVG', guardedBody.includes('<svg') && guardedBody.includes('<line'));
+  const guardedRaw = await fetch(`${base}/p/${guardedSlug}/raw`);
+  check('guarded raw view is 403', guardedRaw.status === 403, `status ${guardedRaw.status}`);
+}
+
 const missing = await fetch(`${base}/p/AAAAAAAAAAAA`);
 check('unknown slug is 404', missing.status === 404, `status ${missing.status}`);
 

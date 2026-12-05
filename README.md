@@ -21,9 +21,9 @@ Atlas mode creates a unique index on `slug` and a TTL index on `expiresAt`. Logi
 
 ## Routes
 
-- `/` — create a slip; the response shows the public URL and the edit key once.
+- `/` — create a slip with optional anti-copy and anti-OCR guards; the response shows the public URL and the edit key once.
 - `/p/<slug>` — sanitized rendered Markdown with expiry metadata.
-- `/p/<slug>/raw` — original Markdown as `text/plain` with `nosniff`.
+- `/p/<slug>/raw` — original Markdown as `text/plain` with `nosniff`; returns 403 when anti copy is enabled.
 - `/p/<slug>/edit` — enter the private key, title, and new content; the erase time does not change.
 - 404 and 410 have separate full-page states.
 
@@ -33,7 +33,8 @@ Atlas mode creates a unique index on `slug` and a TTL index on `expiresAt`. Logi
 - Raw HTML is disabled in the Markdown parser and output passes through an allowlist sanitizer. Slugs are allowlisted before any database call.
 - Edit keys use 32 CSPRNG bytes, are HMAC-SHA256 hashed at rest, verified in constant time, and rate limited. The key is never placed in a URL, log, cookie, browser storage, or later response.
 - CSP is configured in SvelteKit; additional headers are set in `hooks.server.ts`. Client hydration is off, so the only script is one small external copy helper.
-- `npm test` covers sanitization, key verification, schema rejection, and rate limiting.
+- Anti copy blocks selection, right-click, copy/cut shortcuts, and the raw endpoint. Anti OCR renders a jittered, noisy SVG instead of Markdown. Both are deterrents, not confidentiality controls.
+- `npm test` covers sanitization, key verification, schema rejection, expiry, reading guards, and rate limiting.
 
 ## Prototype limits
 
