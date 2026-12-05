@@ -1,10 +1,11 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { EDIT_KEY_PEPPER } from '$app/env/private';
 import { z } from 'zod';
 
 export const MAX_CONTENT_BYTES = 1_000_000;
 export const MAX_TITLE_CHARS = 200;
 
-const pepper = process.env.EDIT_KEY_PEPPER ?? 'clippyy-prototype-pepper';
+const pepper = EDIT_KEY_PEPPER;
 
 export const editKeySchema = z
   .string()

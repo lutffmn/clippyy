@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { MONGODB_DB, MONGODB_URI } from '$app/env/private';
 import { MongoClient, type Collection } from 'mongodb';
 import type { Retention } from '$lib/retention';
 
@@ -93,12 +94,13 @@ class MongoStore implements PasteStore {
   }
 }
 
-const uri = process.env.MONGODB_URI;
+const uri = MONGODB_URI;
 export const store: PasteStore = uri
-  ? new MongoStore(uri, process.env.MONGODB_DB ?? 'clippyy')
+  ? new MongoStore(uri, MONGODB_DB)
   : new MemoryStore();
 
 export const usingAtlas = Boolean(uri);
+console.info(`[clippyy] storage: ${usingAtlas ? 'mongodb atlas' : 'in-memory'}`);
 
 if (!usingAtlas) {
   const timer = setInterval(() => {
