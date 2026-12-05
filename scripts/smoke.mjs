@@ -70,6 +70,7 @@ const after = await fetch(`${base}/p/${slug}?edited=1`);
 const afterHtml = await after.text();
 check('edited content is rendered', afterHtml.includes('<h2>Verified edit</h2>') && afterHtml.includes('Slip updated'));
 
+check('receipt offers txt download', createdHtml.includes('data-download-receipt="1"'));
 check('normal slip keeps raw link', readHtml.includes('>raw source<'));
 
 const guarded = await form('/', {

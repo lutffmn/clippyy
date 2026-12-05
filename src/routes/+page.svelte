@@ -49,8 +49,11 @@
         <div class="keebox">
           <span class="label">Your private edit key</span>
           <code id="edit-key">{receipt.editKey}</code>
-          <button class="btn secondary" type="button" data-copy="edit-key">copy</button>
-          <p>Shown once. Save it now — it cannot be recovered, and there is no account to reset it.</p>
+          <div class="receipt-actions">
+            <button class="btn secondary" type="button" data-copy="edit-key">copy key</button>
+            <button class="btn secondary" type="button" data-download-receipt="1">download .txt</button>
+          </div>
+          <p>Shown once. Copy it, or download a .txt with both the link and key. It cannot be recovered, and there is no account to reset it.</p>
         </div>
         <a class="btn" href="/p/{receipt.slug}">Open the slip <span aria-hidden="true">→</span></a>
         <a class="again" href="/">Write another slip</a>
@@ -333,6 +336,12 @@
   .value .btn,
   .keebox .btn {
     justify-self: start;
+  }
+
+  .receipt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .keebox {

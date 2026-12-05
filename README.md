@@ -21,7 +21,7 @@ Atlas mode creates a unique index on `slug` and a TTL index on `expiresAt`. Logi
 
 ## Routes
 
-- `/` — create a slip with optional anti-copy and anti-OCR guards; the response shows the public URL and the edit key once.
+- `/` — create a slip with optional anti-copy and anti-OCR guards; the response shows the public URL and edit key once, with copy buttons and a `.txt` download containing both.
 - `/p/<slug>` — sanitized rendered Markdown with expiry metadata.
 - `/p/<slug>/raw` — original Markdown as `text/plain` with `nosniff`; returns 403 when anti copy is enabled.
 - `/p/<slug>/edit` — enter the private key, title, and new content; the erase time does not change.

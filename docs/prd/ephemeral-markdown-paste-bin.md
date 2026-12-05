@@ -104,7 +104,7 @@ No usage data exists yet. **[Assumption]** The main use case is one-off sharing 
 
 **FR-8 — Abuse controls.** **[Assumption]** The system shall limit each client IP to 10 paste creations per minute and return HTTP 429 when exceeded. The create form and raw endpoint shall be marked `noindex` via robots.txt and meta tags. Rate-limit and error responses shall not echo user input.
 
-**FR-9 — Copy and share.** The author's post-create page shall show the full paste URL and the edit key, each with a copy-to-clipboard control and a keyboard-accessible fallback, and shall warn that the key is shown only once. The public paste page shall never show the edit key. Readers shall have controls to copy the rendered-source Markdown and to open the raw view.
+**FR-9 — Copy and share.** The author's post-create page shall show the full paste URL and the edit key, each with a copy-to-clipboard control and a keyboard-accessible fallback. It shall also offer a `.txt` download containing both values, generated locally from the displayed receipt. The page shall warn that the key is shown only once. The public paste page shall never show the edit key. Readers shall have controls to copy the rendered-source Markdown and to open the raw view.
 
 **FR-10 — Edit key issuance.** For each paste the system shall generate an edit key with a cryptographically secure random source (at least 128 bits of entropy, URL-safe encoding) and store only a one-way SHA-256 or HMAC-SHA256 digest of it. The plaintext key shall appear once in the create response and never again in any later response, page, or API. The key shall be unique per paste. **[Assumption]** The edit key is required only for edits; public reads still use the public slug.
 
@@ -174,6 +174,7 @@ Leading indicators are the first three. Lagging indicators are the last two. Tar
 
 - [ ] A paste can be created with each of the retention options, and the returned URL opens the paste.
 - [ ] Creation returns an edit key exactly once; reloading the create page, fetching the paste, or querying any API never returns it again.
+- [ ] The receipt offers a `.txt` download containing both the public link and the edit key, and no download endpoint appears in site routes.
 - [ ] The database document contains only a hash of the edit key; no plaintext key is present in Atlas, backups, or logs.
 - [ ] A correct edit key with the matching slug edits an existing, unexpired paste; the public paste page never shows the key.
 - [ ] A wrong key, a key from a different paste, or a key used with an unknown slug returns a generic denial and does not reveal whether the slug exists.
