@@ -1,0 +1,108 @@
+import { randomBytes } from 'node:crypto';
+import { MongoClient, type Collection } from 'mongodb';
+import type { Retention } from '$lib/retention';
+
+export interface Paste {
+  slug: string;
+  title: string;
+  content: string;
+  createdAt: number;
+  expiresAt: number;
+  retention: Retention;
+  editKeyHash: string;
+}
+
+export interface PasteStore {
+  create(paste: Paste): Promise<void>;
+  find(slug: string): Promise<Paste | null>;
+  update(slug: string, title: string, content: string, now: number): Promise<boolean>;
+  sweep(now: number): Promise<void>;
+}
+
+const SLUG_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
+export function validSlug(value: string): boolean {
+  return SLUG_RE.test(value);
+}
+
+export function newSlug(): string {
+  return randomBytes(9).toString('base64url');
+}
+
+class MemoryStore implements PasteStore {
+  private pastes = new Map<string, Paste>();
+
+  async create(paste: Paste) {
+    if (this.pastes.has(paste.slug)) throw new Error('slug collision');
+    this.pastes.set(paste.slug, { ...paste });
+  }
+
+  async find(slug: string) {
+    return this.pastes.get(slug) ?? null;
+  }
+
+  async update(slug: string, title: string, content: string, now: number) {
+    const paste = this.pastes.get(slug);
+    if (!paste || paste.expiresAt <= now) return false;
+    this.pastes.set(slug, { ...paste, title, content });
+    return true;
+  }
+
+  async sweep(now: number) {
+    for (const [slug, paste] of this.pastes) {
+      if (paste.expiresAt <= now) this.pastes.delete(slug);
+    }
+  }
+}
+
+class MongoStore implements PasteStore {
+  private collectionPromise: Promise<Collection<Paste>>;
+
+  constructor(uri: string, database: string) {
+    const client = new MongoClient(uri);
+    this.collectionPromise = (async () => {
+      await client.connect();
+      const collection = client.db(database).collection<Paste>('pastes');
+      await collection.createIndex({ slug: 1 }, { unique: true });
+      await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+      return collection;
+    })();
+  }
+
+  async create(paste: Paste) {
+    const collection = await this.collectionPromise;
+    await collection.insertOne(paste);
+  }
+
+  async find(slug: string) {
+    const collection = await this.collectionPromise;
+    return collection.findOne({ slug });
+  }
+
+  async update(slug: string, title: string, content: string, now: number) {
+    const collection = await this.collectionPromise;
+    const result = await collection.updateOne(
+      { slug, expiresAt: { $gt: now } },
+      { $set: { title, content } }
+    );
+    return result.matchedCount === 1;
+  }
+
+  async sweep() {
+    // MongoDB's TTL monitor handles physical deletion when MONGODB_URI is configured.
+  }
+}
+
+const uri = process.env.MONGODB_URI;
+export const store: PasteStore = uri
+  ? new MongoStore(uri, process.env.MONGODB_DB ?? 'clippyy')
+  : new MemoryStore();
+
+export const usingAtlas = Boolean(uri);
+
+if (!usingAtlas) {
+  const timer = setInterval(() => {
+    void store.sweep(Date.now()).catch(() => {});
+  }, 30_000);
+  timer.unref();
+}

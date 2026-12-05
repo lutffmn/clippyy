@@ -1,0 +1,80 @@
+import { fail } from '@sveltejs/kit';
+import type { Actions } from './$types';
+import { RETENTION } from '$lib/retention';
+import { rateLimit } from '$lib/server/rate-limit';
+import {
+  byteLength,
+  createSchema,
+  hashEditKey,
+  MAX_CONTENT_BYTES,
+  newEditKey
+} from '$lib/server/security';
+import { newSlug, store } from '$lib/server/store';
+
+export const actions: Actions = {
+  default: async ({ request, getClientAddress }) => {
+    if (!rateLimit(`create:${getClientAddress()}`, 10, 60_000)) {
+      return fail(429, { message: 'Too many slips in a minute. Try again shortly.' });
+    }
+
+    const declared = Number(request.headers.get('content-length') ?? 0);
+    if (declared > MAX_CONTENT_BYTES + 4096) {
+      return fail(413, { message: 'That slip is too large. The limit is 1 MB.' });
+    }
+
+    const submitted = await request.formData();
+    const parsed = createSchema.safeParse({
+      title: submitted.get('title') ?? '',
+      content: submitted.get('content') ?? '',
+      retention: submitted.get('retention') ?? '24h'
+    });
+
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return fail(400, {
+        message: issue?.path[0] === 'content' ? 'Add some content first.' : 'Check the fields and try again.',
+        title: String(submitted.get('title') ?? '').slice(0, 200),
+        content: String(submitted.get('content') ?? '').slice(0, 1000),
+        retention: String(submitted.get('retention') ?? '24h')
+      });
+    }
+
+    if (byteLength(parsed.data.content) > MAX_CONTENT_BYTES) {
+      return fail(413, { message: 'That slip is too large. The limit is 1 MB.' });
+    }
+
+    const now = Date.now();
+    const editKey = newEditKey();
+    const base = {
+      title: parsed.data.title,
+      content: parsed.data.content,
+      retention: parsed.data.retention,
+      createdAt: now,
+      expiresAt: now + RETENTION[parsed.data.retention],
+      editKeyHash: hashEditKey(editKey)
+    };
+
+    try {
+      let slug = '';
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const candidate = newSlug();
+        try {
+          await store.create({ ...base, slug: candidate });
+          slug = candidate;
+          break;
+        } catch (error) {
+          if (attempt === 2) throw error;
+        }
+      }
+      if (!slug) throw new Error('could not allocate a slug');
+
+      return {
+        slug,
+        editKey,
+        url: `${request.headers.get('origin') ?? new URL(request.url).origin}/p/${slug}`
+      };
+    } catch {
+      return fail(503, { message: 'Storage is unavailable right now. Nothing was saved.' });
+    }
+  }
+};

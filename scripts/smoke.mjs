@@ -1,0 +1,77 @@
+const base = process.env.SMOKE_BASE ?? 'http://127.0.0.1:4173';
+const checks = [];
+
+function check(name, condition, detail = '') {
+  checks.push({ name, ok: Boolean(condition), detail });
+}
+
+async function form(path, fields) {
+  return fetch(`${base}${path}`, {
+    method: 'POST',
+    headers: {
+      origin: base,
+      accept: 'text/html',
+      'content-type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams(fields),
+    redirect: 'manual'
+  });
+}
+
+const payload = '# Incident 42\n\n- checked `logs`\n\n[bad](javascript:alert(1))\n\n<script>alert(1)</script>\n\n```js\nconsole.log("ok");\n```';
+const created = await form('/', { title: 'Smoke <b>title</b>', content: payload, retention: '1h' });
+const createdHtml = await created.text();
+const slug = createdHtml.match(/id="slip-url"[^>]*>[^<]*\/p\/([A-Za-z0-9_-]+)</)?.[1];
+const key = createdHtml.match(/id="edit-key"[^>]*>([A-Za-z0-9_-]+)</)?.[1];
+
+check('create returns 200', created.status === 200, `status ${created.status}`);
+check('receipt contains slug and key', Boolean(slug && key));
+check('no-store on create', created.headers.get('cache-control') === 'no-store');
+
+if (!slug || !key) {
+  console.log(checks.map((c) => `${c.ok ? 'PASS' : 'FAIL'} ${c.name} ${c.detail}`).join('\n'));
+  process.exit(1);
+}
+
+const home = await fetch(base);
+const csp = home.headers.get('content-security-policy') ?? '';
+const scriptDirective = csp.split(';').find((part) => part.trim().startsWith('script-src')) ?? '';
+check(
+  'CSP blocks inline scripts',
+  scriptDirective.includes("'self'") && !scriptDirective.includes('unsafe-inline') && !scriptDirective.includes('unsafe-eval'),
+  scriptDirective.trim()
+);
+check('nosniff header', home.headers.get('x-content-type-options') === 'nosniff');
+check('referrer policy', home.headers.get('referrer-policy') === 'no-referrer');
+check('composer has retention options', (await home.text()).includes('Keep this slip for'));
+
+const read = await fetch(`${base}/p/${slug}`);
+const readHtml = await read.text();
+check('rendered view renders markdown', readHtml.includes('<h1>Incident 42</h1>') && readHtml.includes('<pre>'));
+check('rendered view strips executable markup', !readHtml.includes('<script>alert') && !readHtml.includes('href="javascript:'));
+check('title is escaped', !readHtml.includes('<b>title</b>'));
+
+const raw = await fetch(`${base}/p/${slug}/raw`);
+check('raw view is exact plain text', (await raw.text()) === payload);
+check('raw content type', raw.headers.get('content-type')?.startsWith('text/plain'));
+
+
+const wrongAlt = await form(`/p/${slug}/edit?/save`, { key: 'A'.repeat(43), title: 'nope', content: 'tampered' });
+const wrongAltHtml = await wrongAlt.text();
+check('wrong key is denied generically', wrongAlt.status === 403 && wrongAltHtml.includes('did not match'));
+
+const saved = await form(`/p/${slug}/edit?/save`, { key, title: 'Edited slip', content: '## Verified edit\n\nDone.' });
+const location = saved.headers.get('location') ?? '';
+check('correct key saves edit', saved.status === 303 && location.includes('edited=1'), `status ${saved.status}`);
+
+const after = await fetch(`${base}/p/${slug}?edited=1`);
+const afterHtml = await after.text();
+check('edited content is rendered', afterHtml.includes('<h2>Verified edit</h2>') && afterHtml.includes('Slip updated'));
+
+const missing = await fetch(`${base}/p/AAAAAAAAAAAA`);
+check('unknown slug is 404', missing.status === 404, `status ${missing.status}`);
+
+for (const result of checks) {
+  console.log(`${result.ok ? 'PASS' : 'FAIL'} ${result.name}${result.detail ? ` (${result.detail})` : ''}`);
+}
+if (checks.some((result) => !result.ok)) process.exitCode = 1;

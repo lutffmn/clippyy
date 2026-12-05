@@ -1,0 +1,42 @@
+# Clippyy prototype
+
+A SvelteKit paste bin for temporary Markdown slips. No accounts: an author receives a private edit key at creation and uses it to edit the slip while it still exists.
+
+## Run
+
+```
+npm install
+npm run dev
+```
+
+With no `MONGODB_URI`, the prototype uses an in-memory store and sweeps expired slips every 30 seconds. To use MongoDB Atlas, set:
+
+```
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/...
+MONGODB_DB=clippyy
+EDIT_KEY_PEPPER=<a long random value>
+```
+
+Atlas mode creates a unique index on `slug` and a TTL index on `expiresAt`. Logical expiry is also checked on every read, so expired content is never served even before the TTL monitor runs.
+
+## Routes
+
+- `/` — create a slip; the response shows the public URL and the edit key once.
+- `/p/<slug>` — sanitized rendered Markdown with expiry metadata.
+- `/p/<slug>/raw` — original Markdown as `text/plain` with `nosniff`.
+- `/p/<slug>/edit` — enter the private key, title, and new content; the erase time does not change.
+- 404 and 410 have separate full-page states.
+
+## Security notes
+
+- Server-side Zod schemas reject unknown fields, malformed values, and operator-shaped input; MongoDB queries use only typed scalar values and hardcoded field names.
+- Raw HTML is disabled in the Markdown parser and output passes through an allowlist sanitizer. Slugs are allowlisted before any database call.
+- Edit keys use 32 CSPRNG bytes, are HMAC-SHA256 hashed at rest, verified in constant time, and rate limited. The key is never placed in a URL, log, cookie, browser storage, or later response.
+- CSP is configured in SvelteKit; additional headers are set in `hooks.server.ts`. Client hydration is off, so the only script is one small external copy helper.
+- `npm test` covers sanitization, key verification, schema rejection, and rate limiting.
+
+## Prototype limits
+
+- The rate-limit and one-time receipt state are process-local; a multi-instance deployment needs a shared store.
+- `EDIT_KEY_PEPPER` falls back to a development value. Set a real value before any public use; changing it invalidates existing keys.
+- This is not a substitute for the full PRD security review or an external penetration test.
