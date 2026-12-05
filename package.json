@@ -16,6 +16,9 @@
     "sanitize-html": "^2.18.2",
     "zod": "^4.6.7"
   },
+  "overrides": {
+    "htmlparser2": "10.0.0"
+  },
   "devDependencies": {
     "@sveltejs/adapter-netlify": "^7.1.1",
     "@sveltejs/kit": "^3.5.0",

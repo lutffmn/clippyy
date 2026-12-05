@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [
     sveltekit({
-      adapter: adapter(),
+      adapter: adapter({ nodeVersion: 'nodejs22.x' }),
       alias: { $lib: 'src/lib' },
       csrf: { trustedOrigins: [] },
       csp: {
