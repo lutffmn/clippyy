@@ -31,7 +31,8 @@ export const actions: Actions = {
       content: submitted.get('content') ?? '',
       retention: submitted.get('retention') ?? '24h',
       antiCopy: checkbox(submitted.get('antiCopy')),
-      antiOcr: checkbox(submitted.get('antiOcr'))
+      antiOcr: checkbox(submitted.get('antiOcr')),
+      isCode: checkbox(submitted.get('isCode'))
     });
 
     if (!parsed.success) {
@@ -42,7 +43,8 @@ export const actions: Actions = {
         content: String(submitted.get('content') ?? '').slice(0, 1000),
         retention: String(submitted.get('retention') ?? '24h'),
         antiCopy: checkbox(submitted.get('antiCopy')),
-        antiOcr: checkbox(submitted.get('antiOcr'))
+        antiOcr: checkbox(submitted.get('antiOcr')),
+        isCode: checkbox(submitted.get('isCode'))
       });
     }
 
@@ -64,6 +66,7 @@ export const actions: Actions = {
       retention: parsed.data.retention,
       antiCopy: parsed.data.antiCopy,
       antiOcr: parsed.data.antiOcr,
+      isCode: parsed.data.isCode,
       createdAt: now,
       expiresAt: now + RETENTION[parsed.data.retention],
       editKeyHash: hashEditKey(editKey)

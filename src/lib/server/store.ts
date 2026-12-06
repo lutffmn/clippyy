@@ -13,6 +13,7 @@ export interface Paste {
   editKeyHash: string;
   antiCopy?: boolean;
   antiOcr?: boolean;
+  isCode?: boolean;
 }
 
 export interface PasteStore {
