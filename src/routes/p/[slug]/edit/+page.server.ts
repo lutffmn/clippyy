@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { clientIp } from '$lib/server/client-ip';
 import { rateLimit } from '$lib/server/rate-limit';
 import { byteLength, editSchema, MAX_CONTENT_BYTES, verifyEditKey } from '$lib/server/security';
 import { store, validSlug } from '$lib/server/store';
@@ -20,7 +21,7 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-  save: async ({ request, params, getClientAddress }) => {
+  save: async ({ request, params }) => {
     if (!validSlug(params.slug)) error(404, 'No slip here.');
 
     const declared = Number(request.headers.get('content-length') ?? 0);
@@ -47,8 +48,7 @@ export const actions: Actions = {
       return fail(413, { message: 'That slip is too large. The limit is 1 MB.' });
     }
 
-    const client = getClientAddress();
-    if (!rateLimit(`edit:${client}:${params.slug}`, 10, 900_000)) {
+    if (!rateLimit(`edit:${clientIp(request)}:${params.slug}`, 10, 900_000)) {
       return fail(429, { message: 'Too many attempts on this slip. Try again later.' });
     }
 

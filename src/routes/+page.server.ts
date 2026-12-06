@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions } from './$types';
+import { clientIp } from '$lib/server/client-ip';
 import { RETENTION } from '$lib/retention';
 import { rateLimit } from '$lib/server/rate-limit';
 import {
@@ -14,8 +15,8 @@ import {
 import { newSlug, store } from '$lib/server/store';
 
 export const actions: Actions = {
-  default: async ({ request, url, getClientAddress }) => {
-    if (!rateLimit(`create:${getClientAddress()}`, 10, 60_000)) {
+  default: async ({ request, url }) => {
+    if (!rateLimit(`create:${clientIp(request)}`, 10, 60_000)) {
       return fail(429, { message: 'Too many slips in a minute. Try again shortly.' });
     }
 
