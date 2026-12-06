@@ -4,8 +4,6 @@ const copyAreas = /** @type {HTMLElement[]} */ (
 );
 for (const area of copyAreas) {
   /** @param {Event} event */
-  area.addEventListener('contextmenu', (event) => event.preventDefault());
-  /** @param {Event} event */
   area.addEventListener('copy', (event) => event.preventDefault());
   /** @param {Event} event */
   area.addEventListener('cut', (event) => event.preventDefault());
@@ -52,9 +50,12 @@ function isCaptureShortcut(event) {
 
 for (const area of screenshotAreas) {
   /** @param {Event} event */
-  area.addEventListener('contextmenu', (event) => event.preventDefault());
-  /** @param {Event} event */
   area.addEventListener('dragstart', (event) => event.preventDefault());
+}
+
+if (screenshotAreas.length > 0) {
+  /** @param {Event} event */
+  document.addEventListener('contextmenu', (event) => event.preventDefault());
 }
 
 /** @param {KeyboardEvent} event */

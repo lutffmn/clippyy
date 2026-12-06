@@ -4,11 +4,12 @@ describe('capture shield', () => {
   /**
    * @param {Map<string, (...args: any[]) => void>} map
    * @param {string} name
+   * @param {any} [event]
    */
-  function fire(map, name) {
+  function fire(map, name, event) {
     const handler = map.get(name);
     if (!handler) throw new Error(`missing ${name}`);
-    handler();
+    handler(event);
   }
 
   it('locks from blur and stays locked until reload', async () => {
@@ -79,6 +80,10 @@ describe('capture shield', () => {
     expect(appended).toHaveLength(1);
     expect(appended[0].className).toBe('capture-shield');
     expect(appended[0].child.textContent).toContain('Reload');
+
+    const contextEvent = { preventDefault: vi.fn() };
+    fire(listeners.document, 'contextmenu', contextEvent);
+    expect(contextEvent.preventDefault).toHaveBeenCalled();
 
     expect(listeners.window.has('focus')).toBe(false);
     expect(listeners.window.has('afterprint')).toBe(false);
