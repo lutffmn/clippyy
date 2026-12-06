@@ -1,115 +1,57 @@
 # Clippyy
 
-Temporary Markdown slips with automatic expiry and anonymous editing.
-
-Clippyy is a SvelteKit application backed by MongoDB Atlas. An author chooses how long a slip lives, receives a public link and a private edit key, and can edit the slip until it expires. There are no accounts and no key recovery. Expired slips are physically deleted.
+Clippyy is a temporary home for notes, logs, and code snippets. Write a slip in Markdown, choose how long it should live, and share the link. When the time runs out, the slip disappears. There are no accounts and nothing to sign up for.
 
 ## Features
 
-- Markdown rendering with raw HTML disabled and allowlist sanitization.
-- Retention of 1 hour, 24 hours, 7 days, or 30 days, chosen at creation.
-- Anonymous editing with a one-time private key; the edit deadline is not changed by editing.
-- A one-time receipt showing the public link and edit key, with copy buttons and a `.txt` download.
-- Optional anti-copy guard that blocks selection, copy/cut shortcuts, and the raw endpoint.
-- Default reading deterrents: right-click is blocked, slip content is hidden from print output, and the page locks to a black overlay on focus loss, tab hide, printing, or capture shortcuts until it is reloaded.
-- Raw Markdown endpoint for slips without the anti-copy guard.
+- Write in Markdown and get a clean, readable page at a public link.
+- Choose a lifetime: 1 hour, 24 hours, 7 days, or 30 days.
+- Edit a slip without an account using a private edit key.
+- Save a one-time receipt with both the public link and the edit key.
+- Download the raw Markdown, unless the author turns on the anti-copy guard.
+- Use optional and default reading controls to discourage casual copying.
 
-## Requirements
+## How to use Clippyy
 
-- Node.js 22 or newer.
-- npm.
-- A MongoDB Atlas cluster for persistent storage. Without one, Clippyy runs on an in-memory store intended only for local development.
+1. **Write a slip.** Add a title if you like, write the content in Markdown, and pick how long to keep it.
+2. **Choose any guards.** Turn on anti-copy if you want to block selection, copy shortcuts, and the raw download.
+3. **Publish.** Clippyy shows the public link and your private edit key once. Copy them or download the `.txt` receipt.
+4. **Share the link.** Anyone with the link can read the slip until it expires.
+5. **Edit if needed.** Open the edit page from the slip, enter your key, and change the title or content. Editing does not extend the slip's lifetime.
+6. **Let it expire.** When the time is up, the link stops working and the slip is gone.
 
-## Quick start
+## Your private edit key
 
-```sh
-npm install
-# Create .env with the variables from the configuration section below.
-npm run dev
-```
+The edit key is shown only when you create the slip. Save the receipt file or copy the key somewhere safe. There is no account and no way to recover a lost key. If you lose it, create a new slip instead.
 
-The local store is in-memory and process-local: slips disappear when the process restarts, expired slips are swept every 30 seconds, and rate-limit state is not shared between workers.
+Only someone with the key can edit your slip. Readers never see it, and it is not part of the public link.
 
-## Configuration
+## Lifetime and expiry
 
-Configuration is read through SvelteKit's private environment in `src/env.ts`.
-
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `MONGODB_URI` | For persistent storage | none | Atlas connection string. Use the exact URI from Atlas → Database → Connect → Drivers. |
-| `MONGODB_DB` | No | `clippyy` | Database name. Use a name other than `clippyy` in production: Netlify's secret scan treats that value as an exposed secret because the brand appears throughout the bundle. |
-| `EDIT_KEY_PEPPER` | Yes in production | development-only value | HMAC secret for edit keys. Use a long random value. Rotating it invalidates every existing key. |
-| `ORIGIN` | Custom domains only | Netlify URL variables | Canonical origin for generated links and CSRF checks. The default `*.netlify.app` domain works without it. |
-
-Example for local Atlas development:
-
-```sh
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/...
-MONGODB_DB=slips
-EDIT_KEY_PEPPER=<a long random value>
-```
-
-Atlas requires the deployment's egress addresses to be allowed in Network Access. The connection is opened on the first request that needs storage, not during the build.
-
-## Deploy to Netlify
-
-1. Connect the repository to Netlify. `netlify.toml` runs `npm run build` and publishes `build`.
-2. Set `MONGODB_URI`, `MONGODB_DB`, and `EDIT_KEY_PEPPER` in the site's environment variables. `ORIGIN` is only needed for a custom domain.
-3. Verify Atlas Network Access allows the deployment egress addresses.
-4. Deploy. `@sveltejs/adapter-netlify` writes the SSR function to `.netlify/v1/functions` with the `nodejs22.x` runtime; do not override the functions directory.
-
-For a local production-like run, use `npx netlify dev`. SvelteKit trusts Netlify's `URL`, `DEPLOY_PRIME_URL`, and `DEPLOY_URL` variables as CSRF origins, plus an opaque `null` origin for Firefox top-level form submissions.
-
-## Using Clippyy
-
-1. On `/`, write Markdown, pick a retention window, and optionally enable the anti-copy guard.
-2. Submit the form. The receipt shows the public link and edit key once; save the `.txt` file if you need both later.
-3. Share the public link. Readers see sanitized rendered Markdown on `/p/<slug>`.
-4. To edit, open `/p/<slug>/edit`, enter the key, and change the title or content. The erase time does not change.
-5. When the slip expires, its URL returns HTTP 410 and the document is removed from MongoDB.
-
-## Routes
-
-| Route | Purpose |
+| Lifetime | Good for |
 | --- | --- |
-| `/` | Create a slip. |
-| `/p/<slug>` | Public read view with expiry metadata. |
-| `/p/<slug>/raw` | Original Markdown as `text/plain` with `nosniff`; HTTP 403 for anti-copy slips. |
-| `/p/<slug>/edit` | Key-gated edit form. |
-| 404 / 410 | Separate states for unknown and expired slips. |
+| 1 hour | Quick handoffs and temporary instructions |
+| 24 hours | Notes you only need today |
+| 7 days | A working week |
+| 30 days | The longest available window |
 
-## Security model
+You cannot change the expiry time after publishing. An expired slip is deleted permanently and cannot be restored.
 
-- All request fields are validated with strict Zod schemas. Unknown keys and operator-shaped values are rejected; MongoDB queries use typed scalar values and hardcoded field names.
-- Slugs are allowlisted before any database call.
-- Markdown is parsed with raw HTML disabled, then sanitized through an allowlist. Link URLs are restricted to `http:`, `https:`, and `mailto:`; event handlers and dangerous elements are removed.
-- Edit keys contain 32 CSPRNG bytes, are HMAC-SHA256 hashed at rest, verified in constant time, and rate limited. Keys are never placed in URLs, logs, cookies, browser storage, or later responses.
-- Creation, reads, and edits send `Cache-Control: no-store`; all responses set `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and a restrictive `Permissions-Policy`.
-- CSP uses `default-src 'self'` and `script-src 'self'`, with no inline handlers or third-party scripts. Client hydration is off; the only scripts are two same-origin helpers, `copy.js` and `guards.js`.
-- Reading deterrents are browser-level and are not confidentiality controls. An OS-level screenshot taken while the page remains focused cannot be prevented.
+## Reading controls
 
-## Data lifecycle
+Every slip has these controls by default:
 
-- MongoDB expiry uses a TTL index on `expiresAt`; there is no soft delete.
-- Every read also checks expiry, so expired content is never served while waiting for the TTL monitor.
-- Editing never extends the retention window.
-- No backups are kept by design; expired content cannot be recovered.
+- Right-click is blocked on the slip page.
+- The content is left out of printed pages.
+- If you leave the window, switch tabs, start printing, or trigger a capture shortcut, the page locks to a black screen. Reload the page to see the slip again.
 
-## Development
+The optional anti-copy guard also blocks text selection, copy and cut shortcuts, and the raw Markdown download.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development server. |
-| `npm run build` | Build the production site and Netlify function. |
-| `npm run check` | Run SvelteKit sync and `svelte-check`. |
-| `npm test` | Run the Vitest suite. |
-| `npm run smoke` | Run the HTTP smoke test against a running server; set `SMOKE_BASE` if it is not on port 4173. |
+These controls discourage casual copying. They cannot stop someone from taking a screenshot of a page that is already visible, so do not use Clippyy for information that must never be copied.
 
-Product requirements live in `docs/prd/ephemeral-markdown-paste-bin.md`.
+## Good to know
 
-## Known limits
-
-- The in-memory store, rate limiter, and one-time receipt state are process-local. A multi-instance deployment needs a shared store.
-- `EDIT_KEY_PEPPER` has a development fallback. Set a real value before public use.
-- MongoDB's TTL monitor runs about once per minute, so physical deletion is not instantaneous, although reads already reject expired slips.
-- This build has not had an external penetration test.
+- No sign-up, no accounts, no profile, and no key recovery.
+- Slips are temporary by design. Do not use Clippyy as permanent storage.
+- Editing a slip never gives it more time.
+- A lost key means a new slip; the old one still expires on schedule.
