@@ -28,7 +28,7 @@ Use a database name that is not the same as the app name (`clippyy`). Netlify sc
 ## Routes
 
 - `/` — create a slip with optional anti-copy and anti-OCR guards; the response shows the public URL and edit key once, with copy buttons and a `.txt` download containing both.
-- `/p/<slug>` — sanitized rendered Markdown with expiry metadata.
+- `/p/<slug>` — sanitized rendered Markdown with expiry metadata. Screenshot and print shortcuts are discouraged by default.
 - `/p/<slug>/raw` — original Markdown as `text/plain` with `nosniff`; returns 403 when anti copy is enabled.
 - `/p/<slug>/edit` — enter the private key, title, and new content; the erase time does not change.
 - 404 and 410 have separate full-page states.
@@ -39,7 +39,8 @@ Use a database name that is not the same as the app name (`clippyy`). Netlify sc
 - Raw HTML is disabled in the Markdown parser and output passes through an allowlist sanitizer. Slugs are allowlisted before any database call.
 - Edit keys use 32 CSPRNG bytes, are HMAC-SHA256 hashed at rest, verified in constant time, and rate limited. The key is never placed in a URL, log, cookie, browser storage, or later response.
 - CSP is configured in SvelteKit; additional headers are set in `hooks.server.ts`. Client hydration is off, so the only script is one small external copy helper.
-- Anti copy blocks selection, right-click, copy/cut shortcuts, and the raw endpoint. Anti OCR renders a jittered, noisy SVG instead of Markdown. Both are deterrents, not confidentiality controls.
+- Every slip hides its content on screenshot/print shortcuts, blocks right-click and dragging on the content, disables selection, and omits content when printed. These are browser-level deterrents: they cannot stop OS-level screenshot tools.
+- Anti copy additionally blocks copy/cut shortcuts and the raw endpoint. Anti OCR renders a jittered, noisy SVG instead of Markdown. Both are deterrents, not confidentiality controls.
 - `npm test` covers sanitization, key verification, schema rejection, expiry, reading guards, and rate limiting.
 
 ## Prototype limits

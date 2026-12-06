@@ -72,6 +72,7 @@ check('edited content is rendered', afterHtml.includes('<h2>Verified edit</h2>')
 
 check('receipt offers txt download', createdHtml.includes('data-download-receipt="1"'));
 check('normal slip keeps raw link', readHtml.includes('>raw source<'));
+check('screenshot deterrent is on by default', readHtml.includes('data-anti-screenshot="1"'));
 
 const guarded = await form('/', {
   title: 'Guarded',
@@ -90,6 +91,7 @@ if (guardedSlug) {
   const guardedBody = await guardedRead.text();
   check('guarded slip shows both badges', guardedBody.includes('anti copy') && guardedBody.includes('anti OCR'));
   check('guarded slip blocks copy', guardedBody.includes('data-protect-copy="1"') && !guardedBody.includes('>raw source<'));
+  check('guarded slip keeps screenshot deterrent', guardedBody.includes('data-anti-screenshot="1"'));
   check('guarded slip renders noisy SVG', guardedBody.includes('<svg') && guardedBody.includes('<line'));
   const guardedRaw = await fetch(`${base}/p/${guardedSlug}/raw`);
   check('guarded raw view is 403', guardedRaw.status === 403, `status ${guardedRaw.status}`);

@@ -33,13 +33,11 @@
     <a href="{base}/edit" class="edit-link">edit with key →</a>
   </nav>
 
-  {#if data.antiCopy || data.antiOcr}
-    <p class="guard-note">
-      {#if data.antiCopy}Selection, right-click, and copy shortcuts are blocked. {/if}
-      {#if data.antiOcr}This slip is rendered as a noisy image. {/if}
-      These are deterrents, not protections against screenshots or source access.
-    </p>
-  {/if}
+  <p class="guard-note">
+    Screenshots and printing are discouraged by default. Browser controls cannot stop OS-level capture.
+    {#if data.antiCopy}Selection, right-click, and copy shortcuts are blocked. {/if}
+    {#if data.antiOcr}This slip is rendered as a noisy image. {/if}
+  </p>
 
   {#if data.edited}
     <p class="edited" role="status">Slip updated. Its erase time did not change.</p>
@@ -50,6 +48,7 @@
     class:protected={data.antiCopy}
     class:ocr={data.antiOcr}
     data-protect-copy={data.antiCopy ? '1' : ''}
+    data-anti-screenshot="1"
   >
     {#if data.antiOcr}
       <div class="ocr-image">{@html data.svg}</div>
@@ -125,10 +124,20 @@
     color: var(--accent);
   }
 
-  .prose.protected {
+  .prose {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+  }
+
+  :global([data-hidden-for-capture='1']) {
+    visibility: hidden;
+  }
+
+  @media print {
+    .prose {
+      visibility: hidden;
+    }
   }
 
   .ocr-image svg {
