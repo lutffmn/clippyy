@@ -5,7 +5,11 @@ import { defineConfig } from 'vite';
 const origins = [process.env.ORIGIN, process.env.URL, process.env.DEPLOY_PRIME_URL, process.env.DEPLOY_URL].filter(
   (value): value is string => Boolean(value)
 );
-const siteOrigin = process.env.ORIGIN ?? process.env.URL ?? process.env.DEPLOY_PRIME_URL;
+// Opt-in for clients that report an opaque origin (for example a sandboxed iframe).
+if (process.env.TRUST_NULL_ORIGIN === '1') origins.push('null');
+const siteOrigin = [process.env.ORIGIN, process.env.URL, process.env.DEPLOY_PRIME_URL].find(
+  (value): value is string => value !== undefined && /^https?:\/\//.test(value)
+);
 
 export default defineConfig({
   plugins: [
