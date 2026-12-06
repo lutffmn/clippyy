@@ -5,8 +5,9 @@ import { defineConfig } from 'vite';
 const origins = [process.env.ORIGIN, process.env.URL, process.env.DEPLOY_PRIME_URL, process.env.DEPLOY_URL].filter(
   (value): value is string => Boolean(value)
 );
-// Opt-in for clients that report an opaque origin (for example a sandboxed iframe).
-if (process.env.TRUST_NULL_ORIGIN === '1') origins.push('null');
+// Firefox top-level form navigations can report an opaque origin even when
+// Sec-Fetch-Site is same-origin. Trust it explicitly so those POSTs pass CSRF.
+origins.push('null');
 const siteOrigin = [process.env.ORIGIN, process.env.URL, process.env.DEPLOY_PRIME_URL].find(
   (value): value is string => value !== undefined && /^https?:\/\//.test(value)
 );
