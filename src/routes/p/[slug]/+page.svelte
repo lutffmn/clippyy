@@ -34,7 +34,7 @@
   </nav>
 
   <p class="guard-note">
-    Screenshots and printing are discouraged by default. Browser controls cannot stop OS-level capture.
+    The slip blanks to black when this window loses focus, and printing is blocked. OS-level capture while the page stays visible cannot be prevented.
     {#if data.antiCopy}Selection, right-click, and copy shortcuts are blocked. {/if}
     {#if data.antiOcr}This slip is rendered as a noisy image. {/if}
   </p>
