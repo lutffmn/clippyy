@@ -34,7 +34,7 @@
   </nav>
 
   <p class="guard-note">
-    The slip blanks to black when this window loses focus, and printing is blocked. OS-level capture while the page stays visible cannot be prevented.
+    The slip locks to black when this window loses focus, the tab is hidden, or printing starts. Reload to view it again. OS-level capture while the page stays visible cannot be prevented.
     {#if data.antiCopy}Selection, right-click, and copy shortcuts are blocked. {/if}
     {#if data.antiOcr}This slip is rendered as a noisy image. {/if}
   </p>

@@ -31,6 +31,26 @@ html[data-capture-shield='1'] body {
   background: #000;
 }
 
+.capture-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000;
+  color: var(--paper);
+  visibility: visible;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: center;
+}
+
+.capture-shield p {
+  max-width: 42ch;
+  margin: 0;
+}
+
 body {
   margin: 0;
   color: var(--ink);

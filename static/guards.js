@@ -23,16 +23,21 @@ const screenshotAreas = /** @type {HTMLElement[]} */ (
   Array.from(document.querySelectorAll('[data-anti-screenshot="1"]'))
 );
 
-// Blanking on focus loss only disrupts capture workflows that switch away from
+// Locking on focus loss only disrupts capture workflows that switch away from
 // the page. An overlay screenshot tool leaves focus intact and is not blocked.
-function hideForCapture() {
+// The lock is deliberately sticky: a reload, not a focus event, clears it.
+function lockForCapture() {
   document.documentElement.dataset.captureShield = '1';
   for (const area of screenshotAreas) area.dataset.hiddenForCapture = '1';
-}
+  if (document.querySelector('.capture-shield')) return;
 
-function showAfterCapture() {
-  delete document.documentElement.dataset.captureShield;
-  for (const area of screenshotAreas) delete area.dataset.hiddenForCapture;
+  const shield = document.createElement('div');
+  shield.className = 'capture-shield';
+  shield.setAttribute('role', 'status');
+  const message = document.createElement('p');
+  message.textContent = 'Content locked. Reload this page to see the slip.';
+  shield.append(message);
+  document.body.append(shield);
 }
 
 /** @param {KeyboardEvent} event */
@@ -55,15 +60,11 @@ for (const area of screenshotAreas) {
 /** @param {KeyboardEvent} event */
 document.addEventListener('keydown', (event) => {
   if (!isCaptureShortcut(event)) return;
-  hideForCapture();
+  lockForCapture();
   event.preventDefault();
 });
-document.addEventListener('keyup', showAfterCapture);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hideForCapture();
-  else showAfterCapture();
+  if (document.hidden) lockForCapture();
 });
-window.addEventListener('blur', hideForCapture);
-window.addEventListener('focus', showAfterCapture);
-window.addEventListener('beforeprint', hideForCapture);
-window.addEventListener('afterprint', showAfterCapture);
+window.addEventListener('blur', lockForCapture);
+window.addEventListener('beforeprint', lockForCapture);
