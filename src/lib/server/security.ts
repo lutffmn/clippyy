@@ -23,8 +23,7 @@ export const createSchema = z
     content: z.string().min(1).max(MAX_CONTENT_BYTES),
     retention: z.enum(['1h', '24h', '7d', '30d']).default('24h'),
     antiCopy: z.boolean().default(false),
-    antiOcr: z.boolean().default(false),
-    isCode: z.boolean().default(false)
+    antiOcr: z.boolean().default(false)
   })
   .strict();
 

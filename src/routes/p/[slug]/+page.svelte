@@ -19,9 +19,8 @@
       <div><span class="label">Posted</span><span>{data.createdAt}</span></div>
       <div><span class="label">Erases</span><span class="expires">{data.expiresAt}</span></div>
     </div>
-    {#if data.antiCopy || data.antiOcr || data.isCode}
-      <div class="badges" aria-label="Slip properties">
-        {#if data.isCode}<span>code</span>{/if}
+    {#if data.antiCopy || data.antiOcr}
+      <div class="badges" aria-label="Reading guards">
         {#if data.antiCopy}<span>anti copy</span>{/if}
         {#if data.antiOcr}<span>anti OCR</span>{/if}
       </div>
@@ -48,17 +47,12 @@
 
   <article
     class="prose"
-    class:code={data.isCode}
     class:protected={data.antiCopy}
     class:ocr={data.antiOcr}
     data-protect-copy={data.antiCopy ? '1' : ''}
   >
     {#if data.antiOcr}
       <div class="ocr-image">{@html data.svg}</div>
-    {:else if data.isCode}
-      <div class="code-wrap">
-        <pre><code class="language-{data.language}">{@html data.code}</code></pre>
-      </div>
     {:else}
       {@html data.html}
     {/if}
@@ -190,82 +184,6 @@
     font-family: var(--mono);
     font-size: 13px;
     line-height: 1.6;
-  }
-
-  .code-wrap {
-    background: #1b1d1a;
-    background-image: repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc(2ch - 1px),
-      rgb(233 229 218 / 12%) calc(2ch - 1px),
-      rgb(233 229 218 / 12%) 2ch
-    );
-    background-origin: content-box;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    padding: 18px;
-    overflow-x: auto;
-  }
-
-  .code-wrap pre {
-    margin: 0;
-    background: none;
-    padding: 0;
-    tab-size: 2;
-  }
-
-  .code-wrap :global(.hljs-comment),
-  .code-wrap :global(.hljs-quote) {
-    color: #8a8d84;
-    font-style: italic;
-  }
-
-  .code-wrap :global(.hljs-keyword),
-  .code-wrap :global(.hljs-built_in),
-  .code-wrap :global(.hljs-type),
-  .code-wrap :global(.hljs-literal),
-  .code-wrap :global(.hljs-selector-tag) {
-    color: #f09b72;
-  }
-
-  .code-wrap :global(.hljs-string),
-  .code-wrap :global(.hljs-regexp),
-  .code-wrap :global(.hljs-addition) {
-    color: #a9c47f;
-  }
-
-  .code-wrap :global(.hljs-number),
-  .code-wrap :global(.hljs-symbol),
-  .code-wrap :global(.hljs-bullet),
-  .code-wrap :global(.hljs-attr),
-  .code-wrap :global(.hljs-attribute) {
-    color: #e5c76b;
-  }
-
-  .code-wrap :global(.hljs-title),
-  .code-wrap :global(.hljs-name),
-  .code-wrap :global(.hljs-section) {
-    color: #8ec7e8;
-  }
-
-  .code-wrap :global(.hljs-variable),
-  .code-wrap :global(.hljs-template-variable),
-  .code-wrap :global(.hljs-params),
-  .code-wrap :global(.hljs-meta) {
-    color: #d6b3ff;
-  }
-
-  .code-wrap :global(.hljs-deletion) {
-    color: #f08585;
-  }
-
-  .code-wrap :global(.hljs-emphasis) {
-    font-style: italic;
-  }
-
-  .code-wrap :global(.hljs-strong) {
-    font-weight: 700;
   }
 
   .prose :global(code) {

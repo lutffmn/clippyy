@@ -8,7 +8,6 @@
     retention?: Retention;
     antiCopy?: boolean;
     antiOcr?: boolean;
-    isCode?: boolean;
     slug?: string;
     editKey?: string;
     url?: string;
@@ -96,14 +95,6 @@
               </label>
             {/each}
           </div>
-        </fieldset>
-
-        <fieldset class="guards">
-          <legend>Format <span>optional</span></legend>
-          <label>
-            <input type="checkbox" name="isCode" checked={values?.isCode ?? false} />
-            <span><strong>This is code</strong> — highlight syntax and show indentation guides instead of rendering Markdown.</span>
-          </label>
         </fieldset>
 
         <fieldset class="guards">

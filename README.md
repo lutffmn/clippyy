@@ -27,8 +27,8 @@ Use a database name that is not the same as the app name (`clippyy`). Netlify sc
 
 ## Routes
 
-- `/` — create a slip with an optional code flag and optional anti-copy and anti-OCR guards; the response shows the public URL and edit key once, with copy buttons and a `.txt` download containing both.
-- `/p/<slug>` — sanitized rendered Markdown, or syntax-highlighted code with indentation guides when the author checked "This is code".
+- `/` — create a slip with optional anti-copy and anti-OCR guards; the response shows the public URL and edit key once, with copy buttons and a `.txt` download containing both.
+- `/p/<slug>` — sanitized rendered Markdown with expiry metadata.
 - `/p/<slug>/raw` — original Markdown as `text/plain` with `nosniff`; returns 403 when anti copy is enabled.
 - `/p/<slug>/edit` — enter the private key, title, and new content; the erase time does not change.
 - 404 and 410 have separate full-page states.
@@ -36,7 +36,7 @@ Use a database name that is not the same as the app name (`clippyy`). Netlify sc
 ## Security notes
 
 - Server-side Zod schemas reject unknown fields, malformed values, and operator-shaped input; MongoDB queries use only typed scalar values and hardcoded field names.
-- Raw HTML is disabled in the Markdown parser and output passes through an allowlist sanitizer. Code slips pass through highlight.js, then a separate allowlist that keeps only `hljs-*` span classes; any other attributes, tags, or classes are discarded. Slugs are allowlisted before any database call.
+- Raw HTML is disabled in the Markdown parser and output passes through an allowlist sanitizer. Slugs are allowlisted before any database call.
 - Edit keys use 32 CSPRNG bytes, are HMAC-SHA256 hashed at rest, verified in constant time, and rate limited. The key is never placed in a URL, log, cookie, browser storage, or later response.
 - CSP is configured in SvelteKit; additional headers are set in `hooks.server.ts`. Client hydration is off, so the only script is one small external copy helper.
 - Anti copy blocks selection, right-click, copy/cut shortcuts, and the raw endpoint. Anti OCR renders a jittered, noisy SVG instead of Markdown. Both are deterrents, not confidentiality controls.
