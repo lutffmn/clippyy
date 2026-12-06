@@ -84,7 +84,8 @@ describe('reading guards', () => {
     expect(checkbox('on')).toBe(true);
     expect(checkbox(null)).toBe(false);
     expect(createSchema.safeParse({ content: 'x', antiCopy: 'on' }).success).toBe(false);
-    expect(createSchema.safeParse({ content: 'x', antiCopy: true, antiOcr: true }).success).toBe(true);
+    expect(createSchema.safeParse({ content: 'x', antiCopy: true }).success).toBe(true);
+    expect(createSchema.safeParse({ content: 'x', antiOcr: true }).success).toBe(false);
   });
 });
 

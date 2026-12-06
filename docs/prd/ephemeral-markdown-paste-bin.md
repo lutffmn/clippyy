@@ -112,7 +112,7 @@ No usage data exists yet. **[Assumption]** The main use case is one-off sharing 
 
 **FR-12 — Edit write.** **[Assumption]** Editable fields are content and title only; editing shall not reset or extend `expiresAt`. Authorization shall be rechecked at write time so a paste that expires between opening the form and submitting cannot be edited. Edited content shall pass the same validation and sanitization pipeline as creation (NFR-2, NFR-3) before it is stored or rendered. All edit writes shall be `POST`; `GET` shall never modify a paste.
 
-**FR-13 — Optional reading guards.** At creation the author may independently enable **anti copy** and **anti OCR**. With anti copy enabled, the reader page blocks selection, context menu, and copy/cut shortcuts, hides the raw-source link, and the raw endpoint shall return HTTP 403. With anti OCR enabled, the reader page shall render sanitized content as a generated noisy SVG instead of Markdown HTML. When unchecked, the corresponding guard shall not apply. These are deterrents, not confidentiality controls.
+**FR-13 — Optional anti copy guard.** At creation the author may enable **anti copy**. With anti copy enabled, the reader page blocks selection and copy/cut shortcuts, hides the raw-source link, and the raw endpoint shall return HTTP 403. When unchecked, selection and the raw source remain available. Right-click, print, and focus-loss locking apply to every slip by default. These are deterrents, not confidentiality controls.
 
 ### Non-functional
 
@@ -187,7 +187,7 @@ Leading indicators are the first three. Lagging indicators are the last two. Tar
 - [ ] A TTL index on `expiresAt` exists in Atlas and expired documents are gone within 2 minutes in a normal run.
 - [ ] Fenced code blocks, headings, lists, links, tables, and images render in the rendered view.
 - [ ] Raw view returns byte-for-byte the submitted Markdown with the correct content type and `nosniff`.
-- [ ] Each guard can be enabled independently; anti copy blocks selection and returns 403 on the raw endpoint, anti OCR renders a noisy SVG, and unguarded slips remain normal.
+- [ ] The anti copy guard blocks selection and returns 403 on the raw endpoint; unguarded slips remain normal. Right-click, print, and focus-loss locking apply to every slip.
 - [ ] An automated suite submits XSS payloads: `<script>`, inline event handlers, `javascript:` and `data:` URLs, SVG `onload`, `iframe`, `object`, `form`, and `style` attributes. No payload produces executable markup or a forbidden attribute in either view.
 - [ ] A malicious title containing HTML, newline characters, or control characters is rendered or rejected without injecting markup or forging a log line.
 - [ ] An automated suite submits NoSQL injection payloads in slug, title, content, and retention fields, including `{"$ne": null}`, `{"$gt": ""}`, arrays, objects, and unexpected keys. Each is rejected with HTTP 400 or handled as a plain string, and no query operator reaches MongoDB.

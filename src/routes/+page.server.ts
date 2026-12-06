@@ -9,7 +9,6 @@ import {
   createSchema,
   hashEditKey,
   MAX_CONTENT_BYTES,
-  MAX_OCR_CHARS,
   newEditKey
 } from '$lib/server/security';
 import { newSlug, store } from '$lib/server/store';
@@ -30,8 +29,7 @@ export const actions: Actions = {
       title: submitted.get('title') ?? '',
       content: submitted.get('content') ?? '',
       retention: submitted.get('retention') ?? '24h',
-      antiCopy: checkbox(submitted.get('antiCopy')),
-      antiOcr: checkbox(submitted.get('antiOcr'))
+      antiCopy: checkbox(submitted.get('antiCopy'))
     });
 
     if (!parsed.success) {
@@ -41,8 +39,7 @@ export const actions: Actions = {
         title: String(submitted.get('title') ?? '').slice(0, 200),
         content: String(submitted.get('content') ?? '').slice(0, 1000),
         retention: String(submitted.get('retention') ?? '24h'),
-        antiCopy: checkbox(submitted.get('antiCopy')),
-        antiOcr: checkbox(submitted.get('antiOcr'))
+        antiCopy: checkbox(submitted.get('antiCopy'))
       });
     }
 
@@ -50,11 +47,6 @@ export const actions: Actions = {
       return fail(413, { message: 'That slip is too large. The limit is 1 MB.' });
     }
 
-    if (parsed.data.antiOcr && Array.from(parsed.data.content).length > MAX_OCR_CHARS) {
-      return fail(400, {
-        message: `Anti-OCR slips are limited to ${MAX_OCR_CHARS} characters.`
-      });
-    }
 
     const now = Date.now();
     const editKey = newEditKey();
@@ -63,7 +55,6 @@ export const actions: Actions = {
       content: parsed.data.content,
       retention: parsed.data.retention,
       antiCopy: parsed.data.antiCopy,
-      antiOcr: parsed.data.antiOcr,
       createdAt: now,
       expiresAt: now + RETENTION[parsed.data.retention],
       editKeyHash: hashEditKey(editKey)
@@ -87,7 +78,6 @@ export const actions: Actions = {
         slug,
         editKey,
         antiCopy: parsed.data.antiCopy,
-        antiOcr: parsed.data.antiOcr,
         url: `${url.origin}/p/${slug}`
       };
     } catch {

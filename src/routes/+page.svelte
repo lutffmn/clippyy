@@ -7,7 +7,6 @@
     content?: string;
     retention?: Retention;
     antiCopy?: boolean;
-    antiOcr?: boolean;
     slug?: string;
     editKey?: string;
     url?: string;
@@ -101,13 +100,9 @@
           <legend>Reading guards <span>optional</span></legend>
           <label>
             <input type="checkbox" name="antiCopy" checked={values?.antiCopy ?? false} />
-            <span><strong>Anti copy</strong> — block selection, right-click, and copy shortcuts.</span>
+            <span><strong>Anti copy</strong> — block selection and copy shortcuts.</span>
           </label>
-          <label>
-            <input type="checkbox" name="antiOcr" checked={values?.antiOcr ?? false} />
-            <span><strong>Anti OCR</strong> — render as jittered, noisy image instead of selectable text.</span>
-          </label>
-          <p class="hint">Deterrents, not confidentiality. The author still has the raw source while the slip exists.</p>
+          <p class="hint">A deterrent, not confidentiality. Right-click and capture locks apply to every slip.</p>
         </fieldset>
 
         <div class="submit-row">

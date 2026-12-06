@@ -78,8 +78,7 @@ const guarded = await form('/', {
   title: 'Guarded',
   content: 'secret line',
   retention: '1h',
-  antiCopy: 'on',
-  antiOcr: 'on'
+  antiCopy: 'on'
 });
 const guardedHtml = await guarded.text();
 const guardedLink = guardedHtml.match(/id="slip-url"[^>]*>([^<]+)</)?.[1];
@@ -89,10 +88,10 @@ check('guarded slip creates', guarded.status === 200 && Boolean(guardedSlug));
 if (guardedSlug) {
   const guardedRead = await fetch(`${base}/p/${guardedSlug}`);
   const guardedBody = await guardedRead.text();
-  check('guarded slip shows both badges', guardedBody.includes('anti copy') && guardedBody.includes('anti OCR'));
+  check('guarded slip shows anti copy badge', guardedBody.includes('anti copy'));
   check('guarded slip blocks copy', guardedBody.includes('data-protect-copy="1"') && !guardedBody.includes('>raw source<'));
   check('guarded slip keeps screenshot deterrent', guardedBody.includes('data-anti-screenshot="1"'));
-  check('guarded slip renders noisy SVG', guardedBody.includes('<svg') && guardedBody.includes('<line'));
+
   const guardedRaw = await fetch(`${base}/p/${guardedSlug}/raw`);
   check('guarded raw view is 403', guardedRaw.status === 403, `status ${guardedRaw.status}`);
 }

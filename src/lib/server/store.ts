@@ -12,7 +12,6 @@ export interface Paste {
   retention: Retention;
   editKeyHash: string;
   antiCopy?: boolean;
-  antiOcr?: boolean;
 }
 
 export interface PasteStore {

@@ -19,10 +19,9 @@
       <div><span class="label">Posted</span><span>{data.createdAt}</span></div>
       <div><span class="label">Erases</span><span class="expires">{data.expiresAt}</span></div>
     </div>
-    {#if data.antiCopy || data.antiOcr}
+    {#if data.antiCopy}
       <div class="badges" aria-label="Reading guards">
-        {#if data.antiCopy}<span>anti copy</span>{/if}
-        {#if data.antiOcr}<span>anti OCR</span>{/if}
+        <span>anti copy</span>
       </div>
     {/if}
   </div>
@@ -36,7 +35,6 @@
   <p class="guard-note">
     Right-click is blocked on slip pages. The slip locks to black when this window loses focus, the tab is hidden, or printing starts. Reload to view it again. OS-level capture while the page stays visible cannot be prevented.
     {#if data.antiCopy}Selection and copy shortcuts are blocked. {/if}
-    {#if data.antiOcr}This slip is rendered as a noisy image. {/if}
   </p>
 
   {#if data.edited}
@@ -46,15 +44,10 @@
   <article
     class="prose"
     class:protected={data.antiCopy}
-    class:ocr={data.antiOcr}
     data-protect-copy={data.antiCopy ? '1' : ''}
     data-anti-screenshot="1"
   >
-    {#if data.antiOcr}
-      <div class="ocr-image">{@html data.svg}</div>
-    {:else}
-      {@html data.html}
-    {/if}
+    {@html data.html}
   </article>
 </main>
 
@@ -140,11 +133,6 @@
     }
   }
 
-  .ocr-image svg {
-    display: block;
-    max-width: 700px;
-    border: 1px solid var(--line);
-  }
 
   .tabs {
     display: flex;

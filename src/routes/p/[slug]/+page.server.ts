@@ -2,7 +2,6 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { retentionLabel } from '$lib/retention';
 import { renderMarkdown } from '$lib/server/markdown';
-import { renderOcrSvg } from '$lib/server/ocr';
 import { store, validSlug } from '$lib/server/store';
 
 export const load: PageServerLoad = async ({ params, url }) => {
@@ -16,10 +15,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
   return {
     slug: paste.slug,
     title: paste.title || 'Untitled slip',
-    html: paste.antiOcr ? '' : renderMarkdown(paste.content),
-    svg: paste.antiOcr ? renderOcrSvg(paste.content) : '',
+    html: renderMarkdown(paste.content),
     antiCopy: Boolean(paste.antiCopy),
-    antiOcr: Boolean(paste.antiOcr),
     createdAt: new Date(paste.createdAt).toUTCString(),
     expiresAt: new Date(paste.expiresAt).toUTCString(),
     retention: retentionLabel(paste.retention),
