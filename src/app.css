@@ -11,6 +11,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-press: 140ms;
   --dur-enter: 220ms;
+  --dur-page: 160ms;
 }
 
 * {
@@ -55,6 +56,28 @@ textarea {
 .wrap {
   width: min(1120px, calc(100% - 48px));
   margin-inline: auto;
+  transition:
+    opacity var(--dur-page) var(--ease-out),
+    transform var(--dur-page) var(--ease-out);
+}
+
+@starting-style {
+  .wrap {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The receipt already staggers its own contents on arrival. */
+.wrap:has(.receipt) {
+  transition: none;
+}
+
+@starting-style {
+  .wrap:has(.receipt) {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 560px) {
@@ -222,6 +245,17 @@ textarea {
 
   .btn:active {
     transform: none;
+  }
+
+  .wrap:not(:has(.receipt)) {
+    transition: opacity 0.2s ease;
+  }
+
+  @starting-style {
+    .wrap:not(:has(.receipt)) {
+      opacity: 0;
+      transform: none;
+    }
   }
 }
 
