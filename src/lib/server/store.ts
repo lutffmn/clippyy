@@ -59,31 +59,35 @@ class MemoryStore implements PasteStore {
 }
 
 class MongoStore implements PasteStore {
-  private collectionPromise: Promise<Collection<Paste>>;
+  private collectionPromise: Promise<Collection<Paste>> | null = null;
 
-  constructor(uri: string, database: string) {
-    const client = new MongoClient(uri);
-    this.collectionPromise = (async () => {
+  constructor(private uri: string, private database: string) {}
+
+  // Defer the connection until a real request needs it. Route analysis during
+  // `vite build` must not try to reach Atlas.
+  private get collection(): Promise<Collection<Paste>> {
+    return (this.collectionPromise ??= (async () => {
+      const client = new MongoClient(this.uri);
       await client.connect();
-      const collection = client.db(database).collection<Paste>('pastes');
+      const collection = client.db(this.database).collection<Paste>('pastes');
       await collection.createIndex({ slug: 1 }, { unique: true });
       await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
       return collection;
-    })();
+    })());
   }
 
   async create(paste: Paste) {
-    const collection = await this.collectionPromise;
+    const collection = await this.collection;
     await collection.insertOne(paste);
   }
 
   async find(slug: string) {
-    const collection = await this.collectionPromise;
+    const collection = await this.collection;
     return collection.findOne({ slug });
   }
 
   async update(slug: string, title: string, content: string, now: number) {
-    const collection = await this.collectionPromise;
+    const collection = await this.collection;
     const result = await collection.updateOne(
       { slug, expiresAt: { $gt: now } },
       { $set: { title, content } }
