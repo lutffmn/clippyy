@@ -51,6 +51,40 @@ html[data-capture-shield='1'] body {
   margin: 0;
 }
 
+/* ── Screen-capture obstruction (applied by guards.js) ───────────── */
+/* Subtle displacement makes screenshots hard for OCR while staying
+   perfectly readable to humans at normal viewing distances.          */
+.prose.snip-proof {
+  filter: url('#snip-jitter');
+}
+
+/* Fine noise texture compounding the disruption */
+.prose.snip-proof::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0, 0, 0, 0.015) 3px,
+      rgba(0, 0, 0, 0.015) 4px
+    );
+  background-size: 3px 3px, 100% 7px;
+  mix-blend-mode: multiply;
+}
+
+/* Micro-transform spans produced by Layer 2 */
+.jitter-char {
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform;
+}
+
 body {
   margin: 0;
   color: var(--ink);

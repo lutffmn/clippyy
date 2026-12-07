@@ -33,8 +33,8 @@
   </nav>
 
   <p class="guard-note">
-    Right-click is blocked on slip pages. The slip locks to black when this window loses focus, the pointer leaves the page, the tab is hidden, or printing starts. Reload to view it again. An OS-level capture taken while the page stays visible and untouched cannot be detected.
-    {#if data.antiCopy}Selection and copy shortcuts are blocked. {/if}
+    Right-click is blocked on slip pages. The slip locks to black when this window loses focus, the pointer leaves the page, the tab is hidden, or printing starts. Reload to view it again. For every slip the content receives a noise filter; anti-copy slips also destroy text structure so captured pixels cannot be read.
+    {#if data.antiCopy}Selection and copy shortcuts are blocked. The slip enters protected presentation mode after you start reading. {/if}
   </p>
 
   {#if data.edited}
