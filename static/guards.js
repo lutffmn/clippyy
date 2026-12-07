@@ -21,10 +21,12 @@ const screenshotAreas = /** @type {HTMLElement[]} */ (
   Array.from(document.querySelectorAll('[data-anti-screenshot="1"]'))
 );
 
-// Locking on focus loss only disrupts capture workflows that switch away from
-// the page. An overlay screenshot tool leaves focus intact and is not blocked.
-// The lock is deliberately sticky: a reload, not a focus event, clears it.
+// Focus loss only covers capture workflows that switch away from the page.
+// Snipping Tool can grab the pointer while the window keeps focus, so leaving
+// the document with the pointer is treated as a capture trigger too. The lock
+// is deliberately sticky: a reload, not a focus event, clears it.
 function lockForCapture() {
+  if (document.documentElement.dataset.captureShield === '1') return;
   document.documentElement.dataset.captureShield = '1';
   for (const area of screenshotAreas) area.dataset.hiddenForCapture = '1';
   if (document.querySelector('.capture-shield')) return;
@@ -69,3 +71,24 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('blur', lockForCapture);
 window.addEventListener('beforeprint', lockForCapture);
+
+// Screen snip overlays sit above the page and take over pointer input without
+// necessarily blurring the window. A pointer that leaves the document (rather
+// than moving into a child element) is a reliable sign of that workflow.
+/** @param {PointerEvent | MouseEvent} event */
+function lockOnPointerExit(event) {
+  if (event.relatedTarget === null) lockForCapture();
+}
+document.addEventListener('pointerleave', lockOnPointerExit);
+document.addEventListener('mouseleave', lockOnPointerExit);
+
+// A page can also be captured from inside the browser (e.g. an injected or
+// embedded screen-sharing client). Lock before handing the stream back.
+const mediaDevices = globalThis.navigator?.mediaDevices;
+if (mediaDevices && typeof mediaDevices.getDisplayMedia === 'function') {
+  const captureDisplay = mediaDevices.getDisplayMedia.bind(mediaDevices);
+  mediaDevices.getDisplayMedia = (/** @type {[DisplayMediaStreamOptions?]} */ ...args) => {
+    lockForCapture();
+    return captureDisplay(...args);
+  };
+}

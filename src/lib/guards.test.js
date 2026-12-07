@@ -12,7 +12,11 @@ describe('capture shield', () => {
     handler(event);
   }
 
-  it('locks from blur and stays locked until reload', async () => {
+  /**
+   * Loads guards.js against a minimal DOM stub.
+   * @param {{ getDisplayMedia?: (...args: any[]) => any }} [mediaDevices]
+   */
+  async function setup(mediaDevices) {
     /** @type {{ document: Map<string, (...args: any[]) => void>, window: Map<string, (...args: any[]) => void> }} */
     const listeners = { document: new Map(), window: new Map() };
     /** @type {any[]} */
@@ -71,8 +75,15 @@ describe('capture shield', () => {
         listeners.window.set(type, fn);
       }
     });
+    vi.stubGlobal('navigator', mediaDevices ? { mediaDevices } : {});
     vi.resetModules();
     await import('../../static/guards.js');
+
+    return { listeners, appended, html, area, doc };
+  }
+
+  it('locks from blur and stays locked until reload', async () => {
+    const { listeners, appended, html, area, doc } = await setup();
 
     fire(listeners.window, 'blur');
     expect(html.dataset.captureShield).toBe('1');
@@ -99,6 +110,39 @@ describe('capture shield', () => {
     expect(appended).toHaveLength(1);
 
     fire(listeners.window, 'beforeprint');
+    expect(html.dataset.captureShield).toBe('1');
+    expect(appended).toHaveLength(1);
+
+    vi.unstubAllGlobals();
+  });
+
+  it('locks when the pointer leaves the document, even while focus is kept', async () => {
+    const { listeners, appended, html } = await setup();
+
+    expect(html.dataset.captureShield).toBeUndefined();
+    fire(listeners.document, 'mouseleave', { relatedTarget: null });
+    expect(html.dataset.captureShield).toBe('1');
+    expect(appended).toHaveLength(1);
+
+    vi.unstubAllGlobals();
+  });
+
+  it('ignores pointer moves that stay inside the document', async () => {
+    const { listeners, html } = await setup();
+
+    fire(listeners.document, 'pointerleave', { relatedTarget: {} });
+    expect(html.dataset.captureShield).toBeUndefined();
+
+    vi.unstubAllGlobals();
+  });
+
+  it('locks before starting an in-browser screen capture', async () => {
+    const getDisplayMedia = vi.fn().mockResolvedValue('stream');
+    const { html, appended } = await setup({ getDisplayMedia });
+
+    const stream = await globalThis.navigator.mediaDevices.getDisplayMedia({ video: true });
+    expect(stream).toBe('stream');
+    expect(getDisplayMedia).toHaveBeenCalledWith({ video: true });
     expect(html.dataset.captureShield).toBe('1');
     expect(appended).toHaveLength(1);
 

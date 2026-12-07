@@ -43,11 +43,11 @@ Every slip has these controls by default:
 
 - Right-click is blocked on the slip page.
 - The content is left out of printed pages.
-- If you leave the window, switch tabs, start printing, or trigger a capture shortcut, the page locks to a black screen. Reload the page to see the slip again.
+- If you leave the window, move the pointer off the page, switch tabs, start printing, trigger a capture shortcut, or start an in-browser screen capture, the page locks to a black screen. Reload the page to see the slip again.
 
 The optional anti-copy guard also blocks text selection, copy and cut shortcuts, and the raw Markdown download.
 
-These controls discourage casual copying. They cannot stop someone from taking a screenshot of a page that is already visible, so do not use Clippyy for information that must never be copied.
+These controls discourage casual copying, including tool workflows that grab the pointer or start a capture from another window. They cannot detect an OS screenshot taken while the page stays visible and untouched — delayed screen snips are one example — so do not use Clippyy for information that must never be copied.
 
 ## Good to know
 
