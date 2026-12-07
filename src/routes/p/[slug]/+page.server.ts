@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { retentionLabel } from '$lib/retention';
-import { renderMarkdown } from '$lib/server/markdown';
+import { jitHtml, renderMarkdown } from '$lib/server/markdown';
 import { store, validSlug } from '$lib/server/store';
 
 export const load: PageServerLoad = async ({ params, url }) => {
@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
   return {
     slug: paste.slug,
     title: paste.title || 'Untitled slip',
-    html: renderMarkdown(paste.content),
+    html: jitHtml(renderMarkdown(paste.content), Boolean(paste.antiCopy)),
     antiCopy: Boolean(paste.antiCopy),
     createdAt: new Date(paste.createdAt).toUTCString(),
     expiresAt: new Date(paste.expiresAt).toUTCString(),

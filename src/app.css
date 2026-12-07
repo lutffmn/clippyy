@@ -52,13 +52,13 @@ html[data-capture-shield='1'] body {
 }
 
 /* ── Screen-capture obstruction (applied by guards.js) ───────────── */
-/* Subtle displacement makes screenshots hard for OCR while staying
-   perfectly readable to humans at normal viewing distances.          */
+/* Displacement filter warps every pixel — readable by humans,
+   ruins OCR shape-matching in screenshots.                         */
 .prose.snip-proof {
   filter: url('#snip-jitter');
 }
 
-/* Fine noise texture compounding the disruption */
+/* Dot-stipple + scanline texture compounding the disruption          */
 .prose.snip-proof::before {
   content: '';
   position: absolute;
@@ -78,8 +78,31 @@ html[data-capture-shield='1'] body {
   mix-blend-mode: multiply;
 }
 
-/* Micro-transform spans produced by Layer 2 */
+/* Per-character jitter spans                                          */
 .jitter-char {
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* Repeating watermark — traces stolen copies                         */
+.slip-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: rgba(0, 0, 0, 0.02);
+  font-size: 48px;
+  font-weight: bold;
+  letter-spacing: 2em;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: rotate(-25deg);
+  line-height: 1;
+}
+
+/* Server-rendered per-character spans */
+.jit-char {
   display: inline-block;
   transform-origin: center;
   will-change: transform;

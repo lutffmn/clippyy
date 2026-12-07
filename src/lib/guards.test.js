@@ -24,7 +24,13 @@ describe('capture shield', () => {
     /** @type {any} */
     const html = { dataset: {} };
     /** @type {any} */
-    const area = { dataset: {}, addEventListener() {} };
+    const area = {
+      dataset: {},
+      className: '',
+      get classList() { return { add(c) { this.className += ' ' + c; } }; },
+      querySelector(s) { if (s === '.capture-shield') return null; return undefined; },
+      addEventListener() {}
+    };
 
     /**
      * @param {string} tag
